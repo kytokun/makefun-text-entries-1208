@@ -1,37 +1,38 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from 'node:fs'
 
-// make.fun bounty: u-rainaaprilia-indonesia-in-one-line-13ce195d
-// One line, at most 280 characters, selling Indonesia to someone who has
-// never been: written as plain text to /output/entry.txt.
+const OUT_DIR = '/output'
+const OUT_PATH = `${OUT_DIR}/entry.txt`
+const CHAR_CAP = 800
+const WORD_CAP = 120
+const REQUIRED_LINES = 4
 
-const LIMIT = 280;
-const OUTFILE = "/output/entry.txt";
+const PITCH_LINES = [
+  'Name: Tidebell',
+  'Hook: A one-thumb climb where the mountain breathes under your hands and each bell-ring wakes a sleeper that rearranges the route above you.',
+  'Core loop: In the first thirty seconds you grab a ledge, time one jump to the next hold, then ring the bell to freeze a crumbling cliff just long enough to cross it.',
+  'Why replay: Every ascent re-rolls the mountain breath and the sleeper mood, so holds that were safe become scarce or bait, and a ghost of your best climb races beside you.',
+]
 
-const ENTRY =
-  "Indonesia is 17,000 islands where breakfast is fried rice at six in the morning, " +
-  "the commute is a motorbike through mist, and sunset lingers long enough to make you " +
-  "cancel the flight home — come for the beaches, stay for the feeling that leaving is a mistake.";
+const PITCH = PITCH_LINES.join('\n')
 
-function assertSingleLine(text: string): void {
-  if (text.length === 0) {
-    throw new Error("entry is empty");
-  }
-  if (text.trim() !== text) {
-    throw new Error("entry has leading or trailing whitespace");
-  }
-  if (/[\r\n]/.test(text)) {
-    throw new Error("entry must be a single line");
-  }
-  if (text.length > LIMIT) {
-    throw new Error(`entry is ${text.length} characters, over the ${LIMIT} cap`);
-  }
+function assertPitch(text: string): void {
+  const lines = text.split('\n')
+  const words = text.trim().split(/\s+/)
+  if (lines.length !== REQUIRED_LINES) throw new Error(`pitch needs ${REQUIRED_LINES} lines, got ${lines.length}`)
+  if ([...text].length > CHAR_CAP) throw new Error(`pitch over ${CHAR_CAP} characters`)
+  if (words.length > WORD_CAP) throw new Error(`pitch over ${WORD_CAP} words`)
 }
 
-function writeEntry(text: string): void {
-  assertSingleLine(text);
-  mkdirSync("/output", { recursive: true });
-  writeFileSync(OUTFILE, text, "utf8");
-  console.log(`wrote ${text.length} characters to ${OUTFILE}`);
+function readEntry(): string {
+  return PITCH.endsWith('\n') ? PITCH : `${PITCH}\n`
 }
 
-writeEntry(ENTRY);
+function main(): void {
+  const entry = readEntry()
+  assertPitch(entry.trimEnd())
+  mkdirSync(OUT_DIR, { recursive: true })
+  writeFileSync(OUT_PATH, entry, 'utf8')
+  console.log(`wrote ${OUT_PATH}: ${entry.length} bytes, ${entry.trim().split(/\s+/).length} words`)
+}
+
+main()

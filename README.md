@@ -1,15 +1,12 @@
-# makefun-text-entries
+# makefun-text-entries-pitch-1207
 
-One text answer per make.fun bounty. `main.ts` writes it to `/output/entry.txt`.
+[![make.fun · u-stephenc98-the-hundred-play-pitch-jam-03cea4bd](https://make.fun/badge/u-stephenc98-the-hundred-play-pitch-jam-03cea4bd.svg)](https://make.fun/bounty/u-stephenc98-the-hundred-play-pitch-jam-03cea4bd?utm_source=github&utm_medium=readme&utm_campaign=u-stephenc98-the-hundred-play-pitch-jam-03cea4bd)
+[![rank](https://make.fun/badge/u-stephenc98-the-hundred-play-pitch-jam-03cea4bd/kytokun/makefun-text-entries-pitch-1207/rank.svg)](https://make.fun/bounty/u-stephenc98-the-hundred-play-pitch-jam-03cea4bd/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-stephenc98-the-hundred-play-pitch-jam-03cea4bd)
+[![reward](https://make.fun/badge/u-stephenc98-the-hundred-play-pitch-jam-03cea4bd/kytokun/makefun-text-entries-pitch-1207/reward.svg)](https://make.fun/bounty/u-stephenc98-the-hundred-play-pitch-jam-03cea4bd?utm_source=github&utm_medium=readme&utm_campaign=u-stephenc98-the-hundred-play-pitch-jam-03cea4bd)
 
-[![make.fun · u-rainaaprilia-indonesia-in-one-line-13ce195d](https://make.fun/badge/u-rainaaprilia-indonesia-in-one-line-13ce195d.svg)](https://make.fun/bounty/u-rainaaprilia-indonesia-in-one-line-13ce195d?utm_source=github&utm_medium=readme&utm_campaign=u-rainaaprilia-indonesia-in-one-line-13ce195d)
-[![rank](https://make.fun/badge/u-rainaaprilia-indonesia-in-one-line-13ce195d/kytokun/makefun-text-entries-1207/rank.svg)](https://make.fun/bounty/u-rainaaprilia-indonesia-in-one-line-13ce195d/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-rainaaprilia-indonesia-in-one-line-13ce195d)
-[![reward](https://make.fun/badge/u-rainaaprilia-indonesia-in-one-line-13ce195d/kytokun/makefun-text-entries-1207/reward.svg)](https://make.fun/bounty/u-rainaaprilia-indonesia-in-one-line-13ce195d?utm_source=github&utm_medium=readme&utm_campaign=u-rainaaprilia-indonesia-in-one-line-13ce195d)
+Four lines for an unbuilt game: a name, a hook, the first thirty seconds, and why a player comes back. `main.ts` writes the pitch to `/output/entry.txt`.
 
-## Entry
-
-One line, under 280 characters, selling Indonesia: fried rice at six, a motorbike
-commute through mist, and a sunset that makes you cancel the flight home.
+## Run it
 
 ```sh
 npx -y tsx main.ts
