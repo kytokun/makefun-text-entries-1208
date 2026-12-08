@@ -1,38 +1,33 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
-const OUT_DIR = '/output'
-const OUT_PATH = `${OUT_DIR}/entry.txt`
-const CHAR_CAP = 280
+const OUTPUT_FILE = "/output/entry.txt";
+const MAX_UTF8_BYTES = 180;
+const ENTRY_TEXT =
+  "The 02:14 retry replayed Tuesday's Redis key-expiry batch against production; I rolled back the calendar, but it insists today is Wednesday.";
 
-const SENTENCE =
-  "My grandmother's phone autocorrected 'I miss you' into 'I miss tofu', so my grandfather ate tofu every night for six years and told anyone who listened that it was the most romantic thing he had ever done."
+type ValidEntry = { text: string; byteCount: number };
 
-function countChars(text: string): number {
-  return [...text].length
+function validate(text: string): ValidEntry {
+  const byteCount = Buffer.byteLength(text, "utf8");
+  if (byteCount < 1 || byteCount > MAX_UTF8_BYTES) {
+    throw new RangeError(`Expected 1-${MAX_UTF8_BYTES} UTF-8 bytes; received ${byteCount}.`);
+  }
+  if (/[\r\n]/u.test(text)) {
+    throw new Error("Expected one line with no embedded newline characters.");
+  }
+  return { text, byteCount };
 }
 
-function countSentences(text: string): number {
-  return text.split(/[.!?](?:\s|$)/).filter((part) => part.trim() !== '').length
-}
-
-function assertOneSentence(text: string): void {
-  const chars = countChars(text)
-  const sentences = countSentences(text)
-  if (chars < 1 || chars > CHAR_CAP) throw new Error(`entry is ${chars} chars, the gate takes 1-${CHAR_CAP}`)
-  if (sentences !== 1) throw new Error(`the judge wants one sentence, found ${sentences}`)
-  if (/https?:\/\/|0x[a-fA-F0-9]{6}/.test(text)) throw new Error('no links and no wallet addresses')
-}
-
-function compose(): string {
-  assertOneSentence(SENTENCE)
-  return `${SENTENCE}\n`
+function writeValidated(path: string, text: string): void {
+  const entry = validate(text);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${entry.text}\n`, { encoding: "utf8", flag: "w" });
+  process.stdout.write(`Wrote ${entry.byteCount} UTF-8 bytes to ${path}.\n`);
 }
 
 function main(): void {
-  const entry = compose()
-  mkdirSync(OUT_DIR, { recursive: true })
-  writeFileSync(OUT_PATH, entry, 'utf8')
-  console.log(`wrote ${OUT_PATH}: ${countChars(entry.trimEnd())} chars, ${countSentences(entry)} sentence`)
+  writeValidated(OUTPUT_FILE, ENTRY_TEXT);
 }
 
-main()
+main();
