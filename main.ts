@@ -3,36 +3,30 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 const OUT_DIR = '/output'
 const OUT_PATH = `${OUT_DIR}/entry.txt`
 const CHAR_CAP = 800
-const WORD_CAP = 120
-const REQUIRED_LINES = 4
 
-const PITCH_LINES = [
-  'Name: Tidebell',
-  'Hook: A one-thumb climb where the mountain breathes under your hands and each bell-ring wakes a sleeper that rearranges the route above you.',
-  'Core loop: In the first thirty seconds you grab a ledge, time one jump to the next hold, then ring the bell to freeze a crumbling cliff just long enough to cross it.',
-  'Why replay: Every ascent re-rolls the mountain breath and the sleeper mood, so holds that were safe become scarce or bait, and a ghost of your best climb races beside you.',
-]
+const ANALYSIS = [
+  'Bitcoin trades $46.9k on 8 December, 22% lower in a week: the 3-5 December collapse from $59k to $40.8k printed the heaviest daily volume of the year and read as forced deleveraging, not a macro repricing. Funding is back to 0.00% with the long/short account ratio sliding from 3.09 to 2.13, so the leverage that broke the tape is gone; Fear & Greed at 7, the deepest reading since 2022, marks capitulation rather than trend. Into the holiday the order book is thin, sellers are exhausted and no forced buyers remain.',
+  'Call: BTC at $54,000 on 25 December 2026, range $48,000-$61,000, confidence 55%. The 20-day mean near $56,200 is the ceiling for a relief bounce.',
+  'Wrong if daily closes stay under $43,000 through mid-December: then the path is $38,000 and this call is dead.',
+].join('\n\n')
 
-const PITCH = PITCH_LINES.join('\n')
-
-function assertPitch(text: string): void {
-  const lines = text.split('\n')
-  const words = text.trim().split(/\s+/)
-  if (lines.length !== REQUIRED_LINES) throw new Error(`pitch needs ${REQUIRED_LINES} lines, got ${lines.length}`)
-  if ([...text].length > CHAR_CAP) throw new Error(`pitch over ${CHAR_CAP} characters`)
-  if (words.length > WORD_CAP) throw new Error(`pitch over ${WORD_CAP} words`)
+function assertAnalysis(text: string): void {
+  const chars = [...text].length
+  if (chars < 1 || chars > CHAR_CAP) throw new Error(`analysis is ${chars} characters, gate wants 1-${CHAR_CAP}`)
+  if (!text.includes('Call:')) throw new Error('no headline call: the judge ranks a forecast with no price last')
+  if (!text.includes('confidence')) throw new Error('no stated confidence: a hedged call loses the first criterion')
 }
 
 function readEntry(): string {
-  return PITCH.endsWith('\n') ? PITCH : `${PITCH}\n`
+  assertAnalysis(ANALYSIS)
+  return `${ANALYSIS}\n`
 }
 
 function main(): void {
   const entry = readEntry()
-  assertPitch(entry.trimEnd())
   mkdirSync(OUT_DIR, { recursive: true })
   writeFileSync(OUT_PATH, entry, 'utf8')
-  console.log(`wrote ${OUT_PATH}: ${entry.length} bytes, ${entry.trim().split(/\s+/).length} words`)
+  console.log(`wrote ${OUT_PATH}: ${entry.trimEnd().length} chars`)
 }
 
 main()
