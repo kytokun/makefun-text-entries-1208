@@ -1,32 +1,32 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync as makeDir, writeFileSync as putFile } from 'node:fs'
 
-const OUT_DIR = '/output'
-const OUT_PATH = `${OUT_DIR}/entry.txt`
-const CHAR_CAP = 800
+type Gate = { minChars: number; maxChars: number }
 
-const ANALYSIS = [
-  'Bitcoin trades $46.9k on 8 December, 22% lower in a week: the 3-5 December collapse from $59k to $40.8k printed the heaviest daily volume of the year and read as forced deleveraging, not a macro repricing. Funding is back to 0.00% with the long/short account ratio sliding from 3.09 to 2.13, so the leverage that broke the tape is gone; Fear & Greed at 7, the deepest reading since 2022, marks capitulation rather than trend. Into the holiday the order book is thin, sellers are exhausted and no forced buyers remain.',
-  'Call: BTC at $54,000 on 25 December 2026, range $48,000-$61,000, confidence 55%. The 20-day mean near $56,200 is the ceiling for a relief bounce.',
-  'Wrong if daily closes stay under $43,000 through mid-December: then the path is $38,000 and this call is dead.',
-].join('\n\n')
+const gate: Gate = { minChars: 1, maxChars: 800 }
 
-function assertAnalysis(text: string): void {
-  const chars = [...text].length
-  if (chars < 1 || chars > CHAR_CAP) throw new Error(`analysis is ${chars} characters, gate wants 1-${CHAR_CAP}`)
-  if (!text.includes('Call:')) throw new Error('no headline call: the judge ranks a forecast with no price last')
-  if (!text.includes('confidence')) throw new Error('no stated confidence: a hedged call loses the first criterion')
+const paragraphs = [
+  'Bitcoin trades $46.9k on 8 December, 22% lower in a week: the 3-5 December slide from $59k to $40.8k printed the heaviest daily volume of the year, which reads as forced deleveraging rather than a macro repricing. Funding has reset to 0.00% and the long/short account ratio slipped from 3.09 to 2.13, so the leverage that broke the tape is gone. Fear & Greed at 7, its lowest since 2022, marks capitulation, not trend. Into the holiday the book is thin and sellers are spent.',
+  'Call: BTC $54,000 on 25 December 2026, range $48,000-$61,000, confidence 55%. The 20-day mean near $56,200 is the ceiling for a relief bounce, so the call needs the holiday drift, not a trend reversal.',
+  'Wrong if daily closes hold under $43,000 into mid-December: then $38,000, and this forecast is void.',
+]
+
+function gateFails(body: string): string | null {
+  const size = [...body].length
+  if (size < gate.minChars) return 'empty entry'
+  if (size > gate.maxChars) return `${size} chars is past the ${gate.maxChars} cap`
+  if (!body.includes('Call:')) return 'the judge needs a headline price'
+  if (!body.includes('confidence')) return 'the judge needs a stated confidence'
+  return null
 }
 
-function readEntry(): string {
-  assertAnalysis(ANALYSIS)
-  return `${ANALYSIS}\n`
+function compose(): string {
+  const body = paragraphs.join('\n\n')
+  const fault = gateFails(body)
+  if (fault) throw new Error(`entry rejected before writing: ${fault}`)
+  return body + '\n'
 }
 
-function main(): void {
-  const entry = readEntry()
-  mkdirSync(OUT_DIR, { recursive: true })
-  writeFileSync(OUT_PATH, entry, 'utf8')
-  console.log(`wrote ${OUT_PATH}: ${entry.trimEnd().length} chars`)
-}
-
-main()
+const text = compose()
+makeDir('/output', { recursive: true })
+putFile('/output/entry.txt', text, 'utf8')
+console.log(`/output/entry.txt ready: ${text.trimEnd().length} chars, ${text.split('\n\n').length} paragraphs`)
